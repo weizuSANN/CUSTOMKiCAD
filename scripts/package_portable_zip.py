@@ -2,7 +2,7 @@
 """
 Package a built KiCad 10 Fusion-UI install directory into:
   1. Portable standalone ZIP (extract & run without touching existing KiCad)
-  2. Lightweight drop-in patch ZIP (_eeschema.dll + images.tar.gz + fusion_sch.json)
+  2. Lightweight drop-in patch ZIP (_eeschema.kiface/.dll + _pcbnew.kiface/.dll + images.tar.gz + fusion_sch.json)
 
 Usage:
     python scripts/package_portable_zip.py <kicad_install_dir> <output_dir> [version_tag]
@@ -37,14 +37,26 @@ def main():
     out_dir = Path(sys.argv[2]).resolve()
     version = sys.argv[3] if len(sys.argv) >= 4 else "10.0.8"
 
-    if not (install_dir / "bin" / "eeschema.exe").exists():
-        raise FileNotFoundError(f"eeschema.exe not found in {install_dir / 'bin'}")
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Inject Fusion SVG icons into install_dir/share/kicad/resources/images.tar.gz
-    res_archive = install_dir / "share" / "kicad" / "resources" / "images.tar.gz"
-    if res_archive.exists():
+    # Locate bin directory automatically (handles both install_dir/bin and nested layouts)
+    eeschema_matches = list(install_dir.rglob("eeschema.exe"))
+    if not eeschema_matches:
+        print(f"[error] eeschema.exe not found anywhere under {install_dir}")
+        for p in sorted(install_dir.glob("*"))[:30]:
+            print("  entry:", p)
+        sys.exit(1)
+
+    bin_dir = eeschema_matches[0].parent
+    bin_rel = bin_dir.relative_to(install_dir)
+    print(f"[info] Found KiCad binaries at: {bin_dir} (rel={bin_rel})")
+
+    # 1. Inject Fusion SVG icons into images.tar.gz if present
+    img_matches = list(install_dir.rglob("images.tar.gz"))
+    res_archive = img_matches[0] if img_matches else None
+    if res_archive and res_archive.exists():
+        print(f"[info] Patching icon archive: {res_archive}")
         orig_copy = out_dir / "images.tar.gz.orig"
-        out_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(res_archive, orig_copy)
         subprocess.check_call(
             [
@@ -58,6 +70,8 @@ def main():
             ]
         )
         orig_copy.unlink(missing_ok=True)
+    else:
+        print("[warn] images.tar.gz not found in install_dir; skipping icon archive injection.")
 
     # 2. Bundle portable_config with Fusion dark chrome + fusion_sch color theme
     p_cfg_dir = install_dir / "portable_config" / "10.0"
@@ -78,50 +92,44 @@ def main():
         + "\n",
         encoding="utf-8",
     )
-    (p_cfg_dir / "eeschema.json").write_text(
-        json.dumps(
-            {
-                "appearance": {
-                    "color_theme": "fusion_sch",
-                    "custom_toolbars": False,
-                }
-            },
-            indent=2,
+    for ed in ("eeschema.json", "pcbnew.json"):
+        (p_cfg_dir / ed).write_text(
+            json.dumps(
+                {
+                    "appearance": {
+                        "color_theme": "fusion_sch",
+                        "custom_toolbars": False,
+                    }
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
         )
-        + "\n",
-        encoding="utf-8",
-    )
-    (p_cfg_dir / "pcbnew.json").write_text(
-        json.dumps(
-            {
-                "appearance": {
-                    "color_theme": "fusion_sch",
-                    "custom_toolbars": False,
-                }
-            },
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
 
     # 3. Create portable launcher batch files
+    bin_win_rel = str(bin_rel).replace("/", "\\")
+    if bin_win_rel == ".":
+        bin_prefix = "%~dp0"
+    else:
+        bin_prefix = f"%~dp0{bin_win_rel}\\"
+
     (install_dir / "Launch_KiCad_Fusion_SCH.bat").write_text(
         "@echo off\r\n"
         "set \"KICAD_CONFIG_HOME=%~dp0portable_config\"\r\n"
-        "start \"\" \"%~dp0bin\\eeschema.exe\" %*\r\n",
+        f"start \"\" \"{bin_prefix}eeschema.exe\" %*\r\n",
         encoding="utf-8",
     )
     (install_dir / "Launch_KiCad_Fusion_PCB.bat").write_text(
         "@echo off\r\n"
         "set \"KICAD_CONFIG_HOME=%~dp0portable_config\"\r\n"
-        "start \"\" \"%~dp0bin\\pcbnew.exe\" %*\r\n",
+        f"start \"\" \"{bin_prefix}pcbnew.exe\" %*\r\n",
         encoding="utf-8",
     )
     (install_dir / "Launch_KiCad_Fusion.bat").write_text(
         "@echo off\r\n"
         "set \"KICAD_CONFIG_HOME=%~dp0portable_config\"\r\n"
-        "start \"\" \"%~dp0bin\\kicad.exe\" %*\r\n",
+        f"start \"\" \"{bin_prefix}kicad.exe\" %*\r\n",
         encoding="utf-8",
     )
 
@@ -129,7 +137,7 @@ def main():
     portable_name = f"kicad-{version}-fusion-win64-portable"
     zip_dir(install_dir, out_dir / f"{portable_name}.zip", portable_name)
 
-    # 5. Build Lightweight Drop-in Patch ZIP (_eeschema.dll + _pcbnew.dll + icons + color theme)
+    # 5. Build Lightweight Drop-in Patch ZIP
     patch_stage = out_dir / "_patch_stage"
     if patch_stage.exists():
         shutil.rmtree(patch_stage)
@@ -137,11 +145,19 @@ def main():
     (patch_stage / "share" / "kicad" / "resources").mkdir(parents=True)
     (patch_stage / "colors").mkdir(parents=True)
 
-    for dll_name in ("_eeschema.dll", "eeschema.exe", "_pcbnew.dll", "pcbnew.exe"):
-        src_bin = install_dir / "bin" / dll_name
+    for fname in (
+        "_eeschema.dll",
+        "_eeschema.kiface",
+        "eeschema.exe",
+        "_pcbnew.dll",
+        "_pcbnew.kiface",
+        "pcbnew.exe",
+    ):
+        src_bin = bin_dir / fname
         if src_bin.exists():
-            shutil.copy2(src_bin, patch_stage / "bin" / dll_name)
-    if res_archive.exists():
+            shutil.copy2(src_bin, patch_stage / "bin" / fname)
+
+    if res_archive and res_archive.exists():
         shutil.copy2(res_archive, patch_stage / "share" / "kicad" / "resources" / "images.tar.gz")
     shutil.copy2(ROOT / "colors" / "fusion_sch.json", patch_stage / "colors" / "fusion_sch.json")
 

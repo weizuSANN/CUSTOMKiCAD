@@ -133,19 +133,21 @@ jobs:
       - name: Install & Package ZIPs
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
+          $outDir = "${{ github.workspace }}\release_zips"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+
           if ($env:BUILD_MODE -eq "patch-fast") {
             New-Item -ItemType Directory -Force -Path D:\kicad-install\bin | Out-Null
-            Copy-Item D:\kicad-build\eeschema\_eeschema.kiface D:\kicad-install\bin\_eeschema.dll -ErrorAction SilentlyContinue
-            Copy-Item D:\kicad-build\eeschema\_eeschema.dll D:\kicad-install\bin\_eeschema.dll -ErrorAction SilentlyContinue
-            Copy-Item D:\kicad-build\pcbnew\_pcbnew.kiface D:\kicad-install\bin\_pcbnew.dll -ErrorAction SilentlyContinue
-            Copy-Item D:\kicad-build\pcbnew\_pcbnew.dll D:\kicad-install\bin\_pcbnew.dll -ErrorAction SilentlyContinue
-            New-Item -ItemType Directory -Force -Path "${{ github.workspace }}\release_zips" | Out-Null
-            Compress-Archive -Path D:\kicad-install\bin\*, colors\fusion_sch.json -DestinationPath "${{ github.workspace }}\release_zips\kicad-${env:KICAD_TAG}-fusion-win64-patch-fast.zip" -Force
+            Get-ChildItem D:\kicad-build -Recurse -Include _eeschema.kiface,_eeschema.dll,_pcbnew.kiface,_pcbnew.dll | Copy-Item -Destination D:\kicad-install\bin\ -Force
+            Compress-Archive -Path D:\kicad-install\bin\*, colors\fusion_sch.json -DestinationPath "$outDir\kicad-${env:KICAD_TAG}-fusion-win64-patch-fast.zip" -Force
           } else {
             cmake --install D:\kicad-build
-            python scripts/package_portable_zip.py D:\kicad-install "${{ github.workspace }}\release_zips" "${env:KICAD_TAG}"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            python scripts/package_portable_zip.py D:\kicad-install "$outDir" "${env:KICAD_TAG}"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          Get-ChildItem "${{ github.workspace }}\release_zips"
+          Get-ChildItem "$outDir"
 
       - name: Upload Portable & Patch ZIP Artifacts
         uses: actions/upload-artifact@v4
