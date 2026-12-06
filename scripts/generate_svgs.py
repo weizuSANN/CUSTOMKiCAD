@@ -645,6 +645,167 @@ def make_icons(p):
       <polygon points="54,20 32,32 32,56 54,44" fill="{blue}" stroke="{bdark}" stroke-width="2"/>
     '''
 
+    # --- 14. Fusion PCB (Pcbnew) Icons ---
+    # Switch to Schematic (green diode/schematic box)
+    icons["icon_eeschema"] = f'''
+      <rect x="10" y="10" width="44" height="44" rx="4" fill="{green}" fill-opacity="0.2" stroke="{green}" stroke-width="3"/>
+      <line x1="16" y1="32" x2="26" y2="32" stroke="{green}" stroke-width="3.2" stroke-linecap="round"/>
+      <polygon points="26,22 26,42 40,32" fill="{green}"/>
+      <line x1="40" y1="22" x2="40" y2="42" stroke="{green}" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="40" y1="32" x2="48" y2="32" stroke="{green}" stroke-width="3.2" stroke-linecap="round"/>
+    '''
+
+    # Via (silver donut ring like Fusion)
+    icons["add_via"] = f'''
+      <circle cx="32" cy="32" r="20" fill="{paper}" stroke="{fg2}" stroke-width="2.5"/>
+      <circle cx="32" cy="32" r="9" fill="{ink}" stroke="{fg2}" stroke-width="2"/>
+    '''
+
+    # Route track (blue angled trace + end pads)
+    icons["add_tracks"] = f'''
+      <path d="M12 14 H24 L40 44 H52" fill="none" stroke="{blue}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="12" cy="14" r="5" fill="{paper}" stroke="{blue}" stroke-width="2.5"/>
+      <circle cx="52" cy="44" r="5" fill="{paper}" stroke="{blue}" stroke-width="2.5"/>
+    '''
+
+    # Quick route / Ratsnest (orange hub + blue fan-out)
+    icons["general_ratsnest"] = f'''
+      <path d="M14 18 L32 32 L50 16 M32 32 L22 50 M32 32 L48 48" fill="none" stroke="{blue}" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="32" cy="32" r="6.5" fill="{amber}" stroke="{orange}" stroke-width="2"/>
+      <circle cx="14" cy="18" r="3.5" fill="{paper}"/>
+      <circle cx="50" cy="16" r="3.5" fill="{paper}"/>
+      <circle cx="22" cy="50" r="3.5" fill="{paper}"/>
+      <circle cx="48" cy="48" r="3.5" fill="{paper}"/>
+    '''
+
+    # Copper Pour / Zone (cyan pentagon like Fusion)
+    icons["add_zone"] = f'''
+      <polygon points="32,10 54,26 46,52 18,52 10,26" fill="{blue}" stroke="{bdark}" stroke-width="2.5" stroke-linejoin="round"/>
+    '''
+
+    # Fill Zone (cyan pentagon + diagonal hatch)
+    icons["fill_zone"] = f'''
+      <polygon points="32,10 54,26 46,52 18,52 10,26" fill="{blue}" fill-opacity="0.35" stroke="{blue}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M18 38 L38 18 M24 46 L46 24 M34 50 L48 36" stroke="{blue}" stroke-width="2.8" stroke-linecap="round"/>
+    '''
+
+    # Ripup / Unroute / Cleanup tracks (blue trace + red X)
+    icons["cleanup_tracks_and_vias"] = f'''
+      <path d="M12 14 H24 L42 46 H52" fill="none" stroke="{blue}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="12" cy="14" r="4.5" fill="{paper}" stroke="{blue}" stroke-width="2"/>
+      <circle cx="52" cy="46" r="4.5" fill="{paper}" stroke="{blue}" stroke-width="2"/>
+      <path d="M26 22 L42 38 M42 22 L26 38" stroke="{red}" stroke-width="4.5" stroke-linecap="round"/>
+    '''
+
+    # Measure (yellow ruler like Fusion)
+    icons["measurement"] = f'''
+      <rect x="8" y="22" width="48" height="20" rx="2.5" fill="{amber}" stroke="{orange}" stroke-width="2.2"/>
+      <path d="M16 22 V31 M24 22 V28 M32 22 V33 M40 22 V28 M48 22 V31" stroke="{ink}" stroke-width="2.4" stroke-linecap="round"/>
+    '''
+
+    # Aligned Dimension (two vertical bars + blue double arrow like Fusion)
+    icons["add_aligned_dimension"] = f'''
+      <line x1="12" y1="12" x2="12" y2="52" stroke="{fg}" stroke-width="3" stroke-linecap="round"/>
+      <line x1="52" y1="12" x2="52" y2="52" stroke="{fg}" stroke-width="3" stroke-linecap="round"/>
+      <line x1="16" y1="32" x2="48" y2="32" stroke="{blue}" stroke-width="3.2"/>
+      <polygon points="14,32 23,26 23,38" fill="{blue}"/>
+      <polygon points="50,32 41,26 41,38" fill="{blue}"/>
+    '''
+
+    # DRC (caliper + green check like Fusion)
+    icons["drc"] = f'''
+      <path d="M12 16 H48 M20 16 V32 M36 16 V28" fill="none" stroke="{fg}" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="20" cy="36" r="6" fill="none" stroke="{fg}" stroke-width="3"/>
+      <path d="M28 44 L37 53 L54 34" fill="none" stroke="{green}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    '''
+
+    # Board Setup / DRC Rules (caliper + blue gear like Fusion)
+    icons["options_board"] = f'''
+      <path d="M10 16 H46 M18 16 V32 M34 16 V26" fill="none" stroke="{fg}" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="18" cy="36" r="6" fill="none" stroke="{fg}" stroke-width="3"/>
+      <circle cx="44" cy="43" r="11" fill="{blue}" stroke="{bdark}" stroke-width="2"/>
+      <circle cx="44" cy="43" r="4.5" fill="{paper}"/>
+    '''
+
+    # Gerber / CAM Export (PCB traces + blue export arrow like Fusion)
+    icons["gerber_file"] = f'''
+      <rect x="10" y="10" width="34" height="42" rx="3" fill="{paper}" fill-opacity="0.2" stroke="{fg2}" stroke-width="2.5"/>
+      <path d="M18 18 V32 L26 40 M28 18 V28" fill="none" stroke="{fg}" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="18" cy="18" r="3" fill="{fg}"/>
+      <circle cx="28" cy="28" r="3" fill="{fg}"/>
+      <path d="M34 42 H52" stroke="{blue}" stroke-width="4.5" stroke-linecap="round"/>
+      <polygon points="58,42 47,34 47,50" fill="{blue}"/>
+    '''
+
+    # Python / Automation script console (>PY)
+    icons["py_script"] = f'''
+      <rect x="10" y="14" width="44" height="36" rx="4" fill="{paper}" stroke="{fg2}" stroke-width="2.2"/>
+      <path d="M18 26 L26 32 L18 38 M30 38 H44" fill="none" stroke="{ink}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    '''
+
+    # Footprint / Module place (IC footprint + green plus)
+    icons["module"] = f'''
+      <rect x="14" y="14" width="26" height="26" rx="3" fill="{paper}" stroke="{fg2}" stroke-width="2.5"/>
+      <path d="M8 21 H14 M8 33 H14 M40 21 H46 M40 33 H46" stroke="{amber}" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="45" cy="45" r="12" fill="{green}" stroke="{gdark}" stroke-width="2"/>
+      <path d="M45 39 V51 M39 45 H51" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+    '''
+
+    # Flip board / footprint (top red <-> bottom blue)
+    icons["flip_board"] = f'''
+      <rect x="10" y="14" width="20" height="36" rx="3" fill="{red}" stroke="#B91C1C" stroke-width="2"/>
+      <rect x="34" y="14" width="20" height="36" rx="3" fill="{blue}" stroke="{bdark}" stroke-width="2"/>
+      <path d="M22 32 H42" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+      <polygon points="46,32 38,26 38,38" fill="#FFFFFF"/>
+      <polygon points="18,32 26,26 26,38" fill="#FFFFFF"/>
+    '''
+
+    # Lock / Unlock
+    icons["lock_unlock"] = f'''
+      <path d="M22 28 V20 A10 10 0 0 1 42 20 V28" fill="none" stroke="{fg}" stroke-width="4" stroke-linecap="round"/>
+      <rect x="16" y="28" width="32" height="24" rx="4" fill="{amber}" stroke="{orange}" stroke-width="2.2"/>
+      <circle cx="32" cy="40" r="3.5" fill="{ink}"/>
+    '''
+
+    # Keepout / Rule Area (PCB)
+    icons["add_keepout_area"] = f'''
+      <polygon points="12,16 50,12 52,50 14,48" fill="{red}" fill-opacity="0.22" stroke="{red}" stroke-width="3" stroke-dasharray="6 4"/>
+      <path d="M20 44 L44 20 M28 46 L48 26" stroke="{red}" stroke-width="2.5" stroke-linecap="round"/>
+    '''
+
+    # Length Tuner (meander trace)
+    icons["ps_tune_length"] = f'''
+      <path d="M8 32 H16 V16 H26 V48 H36 V16 H46 V32 H56" fill="none" stroke="{kicad}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    '''
+
+    # Differential Pair routing
+    icons["ps_diff_pair"] = f'''
+      <path d="M10 18 H22 L38 40 H54" fill="none" stroke="{kicad}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10 28 H18 L34 50 H54" fill="none" stroke="{blue}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    '''
+
+    # Export STEP / 3D
+    icons["export_step"] = f'''
+      <polygon points="28,10 46,20 28,30 10,20" fill="{green}" stroke="{gdark}" stroke-width="2"/>
+      <polygon points="10,20 28,30 28,50 10,40" fill="{kicad}" stroke="{kdark}" stroke-width="2"/>
+      <polygon points="46,20 28,30 28,50 46,40" fill="{blue}" stroke="{bdark}" stroke-width="2"/>
+      <path d="M38 44 H54" stroke="{orange}" stroke-width="4.5" stroke-linecap="round"/>
+      <polygon points="60,44 49,36 49,52" fill="{orange}"/>
+    '''
+
+    # PCB Target
+    icons["add_pcb_target"] = f'''
+      <circle cx="32" cy="32" r="18" fill="none" stroke="{kicad}" stroke-width="3"/>
+      <path d="M32 8 V56 M8 32 H56" stroke="{fg}" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="32" cy="32" r="6" fill="{orange}"/>
+    '''
+
+    # Teardrops
+    icons["teardrop_rect_sizes"] = f'''
+      <path d="M10 32 H26 L40 20 A14 14 0 1 1 40 44 L26 32 Z" fill="{kicad}" stroke="{kdark}" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="42" cy="32" r="6" fill="{paper}"/>
+    '''
+
     return icons
 
 
@@ -727,6 +888,28 @@ ICON_ALIASES = {
     "update_sch_from_pcb": ["update_sch_from_pcb"],
     "hidden_pin": ["hidden_pin"],
     "icon_3d": ["icon_3d"],
+    "icon_eeschema": ["icon_eeschema", "icon_eeschema_24", "icon_eeschema_32"],
+    "add_via": ["add_via"],
+    "add_tracks": ["add_tracks", "width_track_via"],
+    "general_ratsnest": ["general_ratsnest"],
+    "add_zone": ["add_zone"],
+    "fill_zone": ["fill_zone"],
+    "cleanup_tracks_and_vias": ["cleanup_tracks_and_vias"],
+    "measurement": ["measurement"],
+    "add_aligned_dimension": ["add_aligned_dimension"],
+    "drc": ["drc"],
+    "options_board": ["options_board"],
+    "gerber_file": ["gerber_file"],
+    "py_script": ["py_script"],
+    "module": ["module"],
+    "flip_board": ["flip_board", "swap_layer"],
+    "lock_unlock": ["lock_unlock"],
+    "add_keepout_area": ["add_keepout_area"],
+    "ps_tune_length": ["ps_tune_length", "router_len_tuner_setup"],
+    "ps_diff_pair": ["ps_diff_pair"],
+    "export_step": ["export_step"],
+    "add_pcb_target": ["add_pcb_target"],
+    "teardrop_rect_sizes": ["teardrop_rect_sizes"],
 }
 
 

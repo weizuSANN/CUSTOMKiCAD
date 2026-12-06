@@ -114,7 +114,82 @@ def main():
         marker="FusionSchRibbon",
     )
 
-    print("\nSuccessfully patched KiCad source with native Fusion SCH Ribbon Bar!")
+    print("\nSuccessfully patched Eeschema with native Fusion 6-tab SCH Ribbon Bar!")
+
+    # --- PCB (Pcbnew) Native 8-Tab Fusion Ribbon Patch ---
+    if (kicad_dir / "pcbnew" / "pcb_edit_frame.cpp").exists():
+        for rel in (
+            "pcbnew/widgets/fusion_pcb_ribbon.h",
+            "pcbnew/widgets/fusion_pcb_ribbon.cpp",
+        ):
+            src = PATCH_DIR / rel
+            dst = kicad_dir / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            print(f"[copy] {src} -> {dst}")
+
+        patch_file(
+            kicad_dir / "pcbnew" / "CMakeLists.txt",
+            [
+                (
+                    "    toolbars_pcb_editor.cpp\n",
+                    "    toolbars_pcb_editor.cpp\n    widgets/fusion_pcb_ribbon.cpp\n",
+                )
+            ],
+            marker="widgets/fusion_pcb_ribbon.cpp",
+        )
+
+        patch_file(
+            kicad_dir / "pcbnew" / "pcb_edit_frame.h",
+            [
+                (
+                    "class PCB_DESIGN_BLOCK_PANE;\n",
+                    "class PCB_DESIGN_BLOCK_PANE;\nclass FUSION_PCB_RIBBON;\n",
+                ),
+                (
+                    "    PCB_DESIGN_BLOCK_PANE* m_designBlocksPane;\n",
+                    "    PCB_DESIGN_BLOCK_PANE* m_designBlocksPane;\n"
+                    "    FUSION_PCB_RIBBON*     m_fusionRibbon = nullptr;\n",
+                ),
+            ],
+            marker="m_fusionRibbon",
+        )
+
+        patch_file(
+            kicad_dir / "pcbnew" / "pcb_edit_frame.cpp",
+            [
+                (
+                    "#include <widgets/pcb_design_block_pane.h>\n",
+                    "#include <widgets/pcb_design_block_pane.h>\n"
+                    "#include <widgets/fusion_pcb_ribbon.h>\n",
+                ),
+                (
+                    "    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( wxS( \"TopMainToolbar\" ) )\n"
+                    "                      .Top().Layer( 6 ) );\n",
+                    "    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( wxS( \"TopMainToolbar\" ) )\n"
+                    "                      .Top().Layer( 6 ).Hide() );\n"
+                    "\n"
+                    "    m_fusionRibbon = new FUSION_PCB_RIBBON( this, m_toolManager );\n"
+                    "    m_auimgr.AddPane( m_fusionRibbon, EDA_PANE().Name( wxS( \"FusionPcbRibbon\" ) )\n"
+                    "                      .Top().Layer( 6 ).Row( 0 )\n"
+                    "                      .CaptionVisible( false )\n"
+                    "                      .CloseButton( false )\n"
+                    "                      .DockFixed( true )\n"
+                    "                      .Gripper( false )\n"
+                    "                      .PaneBorder( false )\n"
+                    "                      .MinSize( FromDIP( wxSize( 640, 86 ) ) )\n"
+                    "                      .BestSize( FromDIP( wxSize( 1280, 86 ) ) ) );\n",
+                ),
+                (
+                    "    FinishAUIInitialization();\n",
+                    "    m_auimgr.GetPane( wxS( \"TopMainToolbar\" ) ).Hide();\n"
+                    "    m_auimgr.GetPane( wxS( \"FusionPcbRibbon\" ) ).Show();\n"
+                    "    FinishAUIInitialization();\n",
+                ),
+            ],
+            marker="FusionPcbRibbon",
+        )
+        print("Successfully patched Pcbnew with native Fusion 8-tab PCB Ribbon Bar!")
 
 
 if __name__ == "__main__":

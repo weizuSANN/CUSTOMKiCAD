@@ -91,12 +91,31 @@ def main():
         + "\n",
         encoding="utf-8",
     )
+    (p_cfg_dir / "pcbnew.json").write_text(
+        json.dumps(
+            {
+                "appearance": {
+                    "color_theme": "fusion_sch",
+                    "custom_toolbars": False,
+                }
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
 
     # 3. Create portable launcher batch files
     (install_dir / "Launch_KiCad_Fusion_SCH.bat").write_text(
         "@echo off\r\n"
         "set \"KICAD_CONFIG_HOME=%~dp0portable_config\"\r\n"
         "start \"\" \"%~dp0bin\\eeschema.exe\" %*\r\n",
+        encoding="utf-8",
+    )
+    (install_dir / "Launch_KiCad_Fusion_PCB.bat").write_text(
+        "@echo off\r\n"
+        "set \"KICAD_CONFIG_HOME=%~dp0portable_config\"\r\n"
+        "start \"\" \"%~dp0bin\\pcbnew.exe\" %*\r\n",
         encoding="utf-8",
     )
     (install_dir / "Launch_KiCad_Fusion.bat").write_text(
@@ -107,10 +126,10 @@ def main():
     )
 
     # 4. Build Portable Standalone ZIP
-    portable_name = f"kicad-{version}-fusion-sch-win64-portable"
+    portable_name = f"kicad-{version}-fusion-win64-portable"
     zip_dir(install_dir, out_dir / f"{portable_name}.zip", portable_name)
 
-    # 5. Build Lightweight Drop-in Patch ZIP (_eeschema.dll + icons + color theme)
+    # 5. Build Lightweight Drop-in Patch ZIP (_eeschema.dll + _pcbnew.dll + icons + color theme)
     patch_stage = out_dir / "_patch_stage"
     if patch_stage.exists():
         shutil.rmtree(patch_stage)
@@ -118,7 +137,7 @@ def main():
     (patch_stage / "share" / "kicad" / "resources").mkdir(parents=True)
     (patch_stage / "colors").mkdir(parents=True)
 
-    for dll_name in ("_eeschema.dll", "eeschema.exe"):
+    for dll_name in ("_eeschema.dll", "eeschema.exe", "_pcbnew.dll", "pcbnew.exe"):
         src_bin = install_dir / "bin" / dll_name
         if src_bin.exists():
             shutil.copy2(src_bin, patch_stage / "bin" / dll_name)
@@ -126,7 +145,7 @@ def main():
         shutil.copy2(res_archive, patch_stage / "share" / "kicad" / "resources" / "images.tar.gz")
     shutil.copy2(ROOT / "colors" / "fusion_sch.json", patch_stage / "colors" / "fusion_sch.json")
 
-    patch_name = f"kicad-{version}-fusion-sch-win64-patch"
+    patch_name = f"kicad-{version}-fusion-win64-patch"
     zip_dir(patch_stage, out_dir / f"{patch_name}.zip", patch_name)
     shutil.rmtree(patch_stage, ignore_errors=True)
 

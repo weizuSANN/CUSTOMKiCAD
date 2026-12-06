@@ -1,4 +1,4 @@
-name: Build KiCad 10 Fusion SCH (Windows x64 ZIP)
+name: Build KiCad 10 Fusion SCH+PCB (Windows x64 ZIP)
 
 on:
   workflow_dispatch:
@@ -7,6 +7,13 @@ on:
         description: "KiCad GitLab tag to build"
         required: true
         default: "10.0.8"
+      build_mode:
+        description: "patch-fast (faster: _eeschema.dll + _pcbnew.dll only) or full-portable (all KiCad apps)"
+        type: choice
+        default: "full-portable"
+        options:
+          - "full-portable"
+          - "patch-fast"
   push:
     tags:
       - "v*"
@@ -14,10 +21,14 @@ on:
 jobs:
   build-win64:
     runs-on: windows-2022
-    timeout-minutes: 240
+    timeout-minutes: 330
     env:
       KICAD_TAG: ${{ inputs.kicad_tag || '10.0.8' }}
-      VCPKG_BINARY_SOURCES: "clear;nuget,https://gitlab.com/api/v4/projects/27426693/packages/nuget/index.json,read"
+      BUILD_MODE: ${{ inputs.build_mode || 'full-portable' }}
+      VCPKG_DEFAULT_BINARY_CACHE: "D:\\vcpkg-bincache"
+      VCPKG_BINARY_SOURCES: "clear;files,D:\\vcpkg-bincache,readwrite;nuget,https://gitlab.com/api/v4/projects/27426693/packages/nuget/index.json,read"
+      SCCACHE_DIR: "D:\\sccache"
+      SCCACHE_CACHE_SIZE: "6G"
 
     steps:
       - name: Free disk space on runner
@@ -35,10 +46,32 @@ jobs:
               Remove-Item -Recurse -Force $p -ErrorAction SilentlyContinue
             }
           }
-          Get-PSDrive C
+          New-Item -ItemType Directory -Force -Path D:\vcpkg-bincache, D:\sccache | Out-Null
+          Get-PSDrive C, D -ErrorAction SilentlyContinue
 
       - name: Checkout kicad-fusion-ui repository
         uses: actions/checkout@v4
+
+      - name: Cache vcpkg binary packages
+        uses: actions/cache@v4
+        with:
+          path: D:\vcpkg-bincache
+          key: vcpkg-win64-${{ env.KICAD_TAG }}-v1
+          restore-keys: |
+            vcpkg-win64-${{ env.KICAD_TAG }}-
+            vcpkg-win64-
+
+      - name: Cache sccache compiler objects
+        uses: actions/cache@v4
+        with:
+          path: D:\sccache
+          key: sccache-win64-${{ env.KICAD_TAG }}-${{ github.sha }}
+          restore-keys: |
+            sccache-win64-${{ env.KICAD_TAG }}-
+            sccache-win64-
+
+      - name: Setup sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -59,17 +92,19 @@ jobs:
           git config --system core.longpaths true
           git clone --depth 1 --branch "${env:KICAD_TAG}" https://gitlab.com/kicad/code/kicad.git D:\kicad-src
 
-      - name: Apply native Fusion 6-tab SCH Ribbon C++ patch
+      - name: Apply native Fusion SCH (6-tab) + PCB (8-tab) Ribbon C++ patches
         shell: pwsh
         run: |
           python scripts/apply_kicad_patch.py D:\kicad-src
+          # Skip Debug builds of all vcpkg dependencies (cuts OpenCASCADE/wxWidgets time & disk in half!)
+          Add-Content -Path D:\kicad-src\tools\custom_vcpkg_triplets\x64-windows.cmake -Value "`nset(VCPKG_BUILD_TYPE release)"
 
-      - name: Configure KiCad with CMake + Ninja + vcpkg
+      - name: Configure KiCad with CMake + Ninja + vcpkg + sccache
         shell: pwsh
         run: |
           $vcpkgRoot = $env:VCPKG_INSTALLATION_ROOT
           if (-not $vcpkgRoot) { $vcpkgRoot = "C:\vcpkg" }
-          Write-Host "Using VCPKG_ROOT=$vcpkgRoot"
+          Write-Host "Using VCPKG_ROOT=$vcpkgRoot (mode=${env:BUILD_MODE})"
 
           cmake -S D:\kicad-src -B D:\kicad-build `
             -G Ninja `
@@ -78,31 +113,44 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$vcpkgRoot\scripts\buildsystems\vcpkg.cmake" `
             -DVCPKG_TARGET_TRIPLET=x64-windows `
             -DVCPKG_OVERLAY_TRIPLETS="D:\kicad-src\tools\custom_vcpkg_triplets" `
+            -DCMAKE_C_COMPILER_LAUNCHER=sccache `
+            -DCMAKE_CXX_COMPILER_LAUNCHER=sccache `
             -DKICAD_BUILD_QA_TESTS=OFF `
             -DKICAD_SCRIPTING_WXPYTHON=OFF `
             -DKICAD_WIN32_DPI_AWARE=ON `
             -DKICAD_USE_EGL=OFF
 
-      - name: Build KiCad (Eeschema + KiCad suite)
+      - name: Build KiCad (${{ env.BUILD_MODE }})
         shell: pwsh
         run: |
-          cmake --build D:\kicad-build --parallel
+          if ($env:BUILD_MODE -eq "patch-fast") {
+            cmake --build D:\kicad-build --target eeschema_kiface pcbnew_kiface --parallel
+          } else {
+            cmake --build D:\kicad-build --parallel
+          }
+          sccache --show-stats
 
-      - name: Install built KiCad to staging folder
+      - name: Install & Package ZIPs
         shell: pwsh
         run: |
-          cmake --install D:\kicad-build
-
-      - name: Inject Fusion SVG icons & build Portable + Patch ZIPs
-        shell: pwsh
-        run: |
-          python scripts/package_portable_zip.py D:\kicad-install "${{ github.workspace }}\release_zips" "${env:KICAD_TAG}"
+          if ($env:BUILD_MODE -eq "patch-fast") {
+            New-Item -ItemType Directory -Force -Path D:\kicad-install\bin | Out-Null
+            Copy-Item D:\kicad-build\eeschema\_eeschema.kiface D:\kicad-install\bin\_eeschema.dll -ErrorAction SilentlyContinue
+            Copy-Item D:\kicad-build\eeschema\_eeschema.dll D:\kicad-install\bin\_eeschema.dll -ErrorAction SilentlyContinue
+            Copy-Item D:\kicad-build\pcbnew\_pcbnew.kiface D:\kicad-install\bin\_pcbnew.dll -ErrorAction SilentlyContinue
+            Copy-Item D:\kicad-build\pcbnew\_pcbnew.dll D:\kicad-install\bin\_pcbnew.dll -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force -Path "${{ github.workspace }}\release_zips" | Out-Null
+            Compress-Archive -Path D:\kicad-install\bin\*, colors\fusion_sch.json -DestinationPath "${{ github.workspace }}\release_zips\kicad-${env:KICAD_TAG}-fusion-win64-patch-fast.zip" -Force
+          } else {
+            cmake --install D:\kicad-build
+            python scripts/package_portable_zip.py D:\kicad-install "${{ github.workspace }}\release_zips" "${env:KICAD_TAG}"
+          }
           Get-ChildItem "${{ github.workspace }}\release_zips"
 
       - name: Upload Portable & Patch ZIP Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: kicad-${{ env.KICAD_TAG }}-fusion-sch-win64
+          name: kicad-${{ env.KICAD_TAG }}-fusion-win64-${{ env.BUILD_MODE }}
           path: release_zips/*.zip
           retention-days: 30
 

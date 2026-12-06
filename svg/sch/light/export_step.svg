@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<polygon points="28,10 46,20 28,30 10,20" fill="#16A34A" stroke="#15803D" stroke-width="2"/>
+      <polygon points="10,20 28,30 28,50 10,40" fill="#314CB0" stroke="#1E3A8A" stroke-width="2"/>
+      <polygon points="46,20 28,30 28,50 46,40" fill="#0284C7" stroke="#0369A1" stroke-width="2"/>
+      <path d="M38 44 H54" stroke="#EA580C" stroke-width="4.5" stroke-linecap="round"/>
+      <polygon points="60,44 49,36 49,52" fill="#EA580C"/>
+</svg>
