@@ -1,0 +1,391 @@
+{
+  "meta": {
+    "version": 1
+  },
+  "toolbars": [
+    {
+      "name": "TOP_MAIN",
+      "contents": [
+        {
+          "name": "eeschema.EditorControl.showPcbNew",
+          "type": "TOOL"
+        },
+        {
+          "name": "common.Control.updatePcbFromSchematic",
+          "type": "TOOL"
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "name": "eeschema.InteractiveEdit.properties",
+          "type": "TOOL"
+        },
+        {
+          "name": "eeschema.EditorControl.highlightNetTool",
+          "type": "TOOL"
+        },
+        {
+          "name": "common.Control.toggleGrid",
+          "type": "TOOL"
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "name": "common.Interactive.copy",
+          "type": "TOOL"
+        },
+        {
+          "name": "common.Interactive.paste",
+          "type": "TOOL"
+        },
+        {
+          "name": "common.Interactive.delete",
+          "type": "TOOL"
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "name": "eeschema.InteractiveDrawing.placeSymbol",
+          "type": "TOOL"
+        },
+        {
+          "name": "eeschema.InteractiveDrawing.placePowerSymbol",
+          "type": "TOOL"
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "name": "eeschema.InteractiveDrawingLineWireBus.drawWires",
+          "type": "TOOL"
+        },
+        {
+          "name": "eeschema.InteractiveEdit.editReference",
+          "type": "TOOL"
+        },
+        {
+          "name": "eeschema.InteractiveDrawing.placeLabel",
+          "type": "TOOL"
+        },
+        {
+          "group_name": "接続",
+          "type": "TB_GROUP",
+          "group_items": [
+            {
+              "name": "eeschema.InteractiveDrawing.placeJunction",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawingLineWireBus.drawBuses",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.placeNoConnect",
+              "type": "TOOL"
+            }
+          ]
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "name": "eeschema.EditorControl.showSimulator",
+          "type": "TOOL"
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "name": "common.Interactive.undo",
+          "type": "TOOL"
+        },
+        {
+          "name": "common.Interactive.redo",
+          "type": "TOOL"
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "name": "eeschema.InteractiveMove.move",
+          "type": "TOOL"
+        },
+        {
+          "name": "eeschema.InteractiveEdit.rotateCCW",
+          "type": "TOOL"
+        },
+        {
+          "group_name": "修正",
+          "type": "TB_GROUP",
+          "group_items": [
+            {
+              "name": "eeschema.InteractiveEdit.mirrorV",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveMove.drag",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveEdit.breakWire",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveEdit.changeSymbol",
+              "type": "TOOL"
+            }
+          ]
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "name": "common.InteractiveSelection.selectionTool",
+          "type": "TOOL"
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "group_name": "ドキュメント",
+          "type": "TB_GROUP",
+          "group_items": [
+            {
+              "name": "eeschema.EditorControl.generateBOM",
+              "type": "TOOL"
+            },
+            {
+              "name": "common.Control.print",
+              "type": "TOOL"
+            },
+            {
+              "name": "common.Control.plot",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawingLineWireBus.drawLines",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.placeSchematicText",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.drawArc",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.drawCircle",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.drawRectangle",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveEdit.editValue",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.EditorControl.editSymbolFields",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.EditorControl.annotate",
+              "type": "TOOL"
+            }
+          ]
+        },
+        {
+          "group_name": "検証",
+          "type": "TB_GROUP",
+          "group_items": [
+            {
+              "name": "eeschema.InspectionTool.runERC",
+              "type": "TOOL"
+            },
+            {
+              "name": "common.Interactive.find",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.EditorControl.showNetNavigator",
+              "type": "TOOL"
+            }
+          ]
+        },
+        {
+          "group_name": "ライブラリ",
+          "type": "TB_GROUP",
+          "group_items": [
+            {
+              "name": "common.Control.showSymbolEditor",
+              "type": "TOOL"
+            },
+            {
+              "name": "common.SuiteControl.showSymbolLibTable",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveEdit.updateSymbols",
+              "type": "TOOL"
+            },
+            {
+              "name": "common.Control.showFootprintEditor",
+              "type": "TOOL"
+            }
+          ]
+        },
+        {
+          "group_name": "ユーティリティ",
+          "type": "TB_GROUP",
+          "group_items": [
+            {
+              "name": "common.Control.pageSettings",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.EditorControl.schematicSetup",
+              "type": "TOOL"
+            },
+            {
+              "name": "common.Control.toggleUnits",
+              "type": "TOOL"
+            },
+            {
+              "name": "common.SuiteControl.openPreferences",
+              "type": "TOOL"
+            },
+            {
+              "name": "common.Control.showCalculatorTools",
+              "type": "TOOL"
+            }
+          ]
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "group_name": "KiCAD",
+          "type": "TB_GROUP",
+          "group_items": [
+            {
+              "name": "eeschema.InteractiveDrawing.placeGlobalLabel",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.placeHierarchicalLabel",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.drawSheet",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.placeSheetPin",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.placeBusWireEntry",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.placeClassLabel",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.drawRuleArea",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.drawTextBox",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.drawTable",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.InteractiveDrawing.placeImage",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.EditorControl.assignFootprints",
+              "type": "TOOL"
+            },
+            {
+              "name": "common.Control.updateSchematicFromPCB",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.SchDesignBlockControl.showDesignBlockPanel",
+              "type": "TOOL"
+            },
+            {
+              "name": "eeschema.EditorControl.showHiddenPins",
+              "type": "TOOL"
+            },
+            {
+              "name": "common.Control.show3DViewer",
+              "type": "TOOL"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LEFT",
+      "contents": [
+        {
+          "name": "common.Control.open",
+          "type": "TOOL"
+        },
+        {
+          "name": "common.Control.save",
+          "type": "TOOL"
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "name": "common.Control.zoomFitScreen",
+          "type": "TOOL"
+        },
+        {
+          "name": "common.Control.zoomInCenter",
+          "type": "TOOL"
+        },
+        {
+          "name": "common.Control.zoomOutCenter",
+          "type": "TOOL"
+        },
+        {
+          "name": "common.Control.zoomTool",
+          "type": "TOOL"
+        },
+        {
+          "type": "SEPARATOR"
+        },
+        {
+          "name": "common.Control.showProperties",
+          "type": "TOOL"
+        },
+        {
+          "name": "eeschema.EditorTool.showHierarchy",
+          "type": "TOOL"
+        },
+        {
+          "name": "eeschema.EditorControl.showNetNavigator",
+          "type": "TOOL"
+        }
+      ]
+    },
+    {
+      "name": "RIGHT",
+      "contents": []
+    }
+  ]
+}
