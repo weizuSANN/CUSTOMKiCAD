@@ -5,6 +5,7 @@
 
 #include <widgets/fusion_sch_ribbon.h>
 
+#include <algorithm>
 #include <bitmaps.h>
 #include <tool/tool_manager.h>
 

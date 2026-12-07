@@ -8,7 +8,7 @@ on:
         required: true
         default: "10.0.8"
       build_mode:
-        description: "patch-fast (faster: _eeschema.dll + _pcbnew.dll only) or full-portable (all KiCad apps)"
+        description: "full-portable (all KiCad apps) or patch-fast (_eeschema.dll + _pcbnew.dll only)"
         type: choice
         default: "full-portable"
         options:
@@ -27,8 +27,6 @@ jobs:
       BUILD_MODE: ${{ inputs.build_mode || 'full-portable' }}
       VCPKG_DEFAULT_BINARY_CACHE: "D:\\vcpkg-bincache"
       VCPKG_BINARY_SOURCES: "clear;files,D:\\vcpkg-bincache,readwrite;nuget,https://gitlab.com/api/v4/projects/27426693/packages/nuget/index.json,read"
-      SCCACHE_DIR: "D:\\sccache"
-      SCCACHE_CACHE_SIZE: "6G"
 
     steps:
       - name: Free disk space on runner
@@ -46,32 +44,21 @@ jobs:
               Remove-Item -Recurse -Force $p -ErrorAction SilentlyContinue
             }
           }
-          New-Item -ItemType Directory -Force -Path D:\vcpkg-bincache, D:\sccache | Out-Null
+          New-Item -ItemType Directory -Force -Path D:\vcpkg-bincache | Out-Null
           Get-PSDrive C, D -ErrorAction SilentlyContinue
 
       - name: Checkout kicad-fusion-ui repository
         uses: actions/checkout@v4
 
-      - name: Cache vcpkg binary packages
-        uses: actions/cache@v4
+      - name: Restore vcpkg binary cache
+        id: cache-vcpkg
+        uses: actions/cache/restore@v4
         with:
           path: D:\vcpkg-bincache
-          key: vcpkg-win64-${{ env.KICAD_TAG }}-v1
+          key: vcpkg-win64-rel-${{ env.KICAD_TAG }}-v1
           restore-keys: |
-            vcpkg-win64-${{ env.KICAD_TAG }}-
+            vcpkg-win64-rel-${{ env.KICAD_TAG }}-
             vcpkg-win64-
-
-      - name: Cache sccache compiler objects
-        uses: actions/cache@v4
-        with:
-          path: D:\sccache
-          key: sccache-win64-${{ env.KICAD_TAG }}-${{ github.sha }}
-          restore-keys: |
-            sccache-win64-${{ env.KICAD_TAG }}-
-            sccache-win64-
-
-      - name: Setup sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -89,19 +76,24 @@ jobs:
       - name: Clone KiCad ${{ env.KICAD_TAG }} (shallow)
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
           git config --system core.longpaths true
           git clone --depth 1 --branch "${env:KICAD_TAG}" https://gitlab.com/kicad/code/kicad.git D:\kicad-src
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Apply native Fusion SCH (6-tab) + PCB (8-tab) Ribbon C++ patches
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
           python scripts/apply_kicad_patch.py D:\kicad-src
-          # Skip Debug builds of all vcpkg dependencies (cuts OpenCASCADE/wxWidgets time & disk in half!)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Skip Debug builds of all vcpkg dependencies (cuts OpenCASCADE/wxWidgets time & disk in half)
           Add-Content -Path D:\kicad-src\tools\custom_vcpkg_triplets\x64-windows.cmake -Value "`nset(VCPKG_BUILD_TYPE release)"
 
-      - name: Configure KiCad with CMake + Ninja + vcpkg + sccache
+      - name: Configure KiCad with CMake + Ninja + vcpkg
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
           $vcpkgRoot = $env:VCPKG_INSTALLATION_ROOT
           if (-not $vcpkgRoot) { $vcpkgRoot = "C:\vcpkg" }
           Write-Host "Using VCPKG_ROOT=$vcpkgRoot (mode=${env:BUILD_MODE})"
@@ -113,22 +105,29 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE="$vcpkgRoot\scripts\buildsystems\vcpkg.cmake" `
             -DVCPKG_TARGET_TRIPLET=x64-windows `
             -DVCPKG_OVERLAY_TRIPLETS="D:\kicad-src\tools\custom_vcpkg_triplets" `
-            -DCMAKE_C_COMPILER_LAUNCHER=sccache `
-            -DCMAKE_CXX_COMPILER_LAUNCHER=sccache `
             -DKICAD_BUILD_QA_TESTS=OFF `
             -DKICAD_SCRIPTING_WXPYTHON=OFF `
             -DKICAD_WIN32_DPI_AWARE=ON `
             -DKICAD_USE_EGL=OFF
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Save vcpkg binary cache immediately after Configure
+        if: steps.cache-vcpkg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: D:\vcpkg-bincache
+          key: vcpkg-win64-rel-${{ env.KICAD_TAG }}-v1
 
       - name: Build KiCad (${{ env.BUILD_MODE }})
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
           if ($env:BUILD_MODE -eq "patch-fast") {
             cmake --build D:\kicad-build --target eeschema_kiface pcbnew_kiface --parallel
           } else {
             cmake --build D:\kicad-build --parallel
           }
-          sccache --show-stats
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Install & Package ZIPs
         shell: pwsh
